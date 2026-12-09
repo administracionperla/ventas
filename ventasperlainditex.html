@@ -12,23 +12,38 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .header h1{font-size:18px;font-weight:600}
 .header p{font-size:12px;opacity:0.6;margin-top:2px}
 .app{max-width:600px;margin:0 auto;padding:1rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e8e8e2;padding:4px;border-radius:14px;margin-bottom:1rem}
+.tab{padding:10px;border:none;background:none;border-radius:11px;font-size:14px;font-weight:600;color:#666;cursor:pointer;font-family:inherit}
+.tab.active{background:#1a1a1a;color:#fff}
 .section{background:#fff;border-radius:16px;padding:1rem 1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
 .section-title{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem}
 .field{margin-bottom:0.75rem}
 .field label{display:block;font-size:14px;color:#555;margin-bottom:4px}
-.field input,.field select{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;color:#1a1a1a;font-size:15px;font-family:inherit;-webkit-appearance:none}
-.field input:focus,.field select:focus{outline:none;border-color:#1a1a1a;background:#fff}
+.field input,.field select,.product-line input,.product-line select{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa;color:#1a1a1a;font-size:15px;font-family:inherit;-webkit-appearance:none}
+.field input:focus,.field select:focus,.product-line input:focus,.product-line select:focus{outline:none;border-color:#1a1a1a;background:#fff}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.product-line{display:grid;grid-template-columns:1fr 70px 36px;gap:8px;align-items:center;margin-bottom:8px}
-.product-line select,.product-line input{font-size:14px}
-.product-line input{text-align:center}
+.product-line{background:#fafaf7;border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:10px}
+.product-line select{margin-bottom:8px;font-size:14px}
+.product-line .cname{display:none;margin-bottom:8px;font-size:14px}
+.pl-row{display:grid;grid-template-columns:70px 1fr 36px;gap:8px;align-items:end}
+.pl-row.stock{grid-template-columns:90px 36px;justify-content:space-between}
+.mini label{display:block;font-size:11px;color:#888;margin-bottom:2px}
+.mini input{font-size:14px;text-align:center}
+.price-wrap{position:relative}
+.price-wrap span{position:absolute;left:12px;bottom:11px;font-size:14px;color:#888}
+.price-wrap input{padding-left:24px;text-align:left}
+.price-edited{border-color:#e8a317 !important;background:#fff8e6 !important}
+.default-note{font-size:11px;color:#b37a00;margin-top:3px;display:none}
 .add-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:#1a1a1a;background:none;border:1px dashed #ccc;border-radius:10px;cursor:pointer;padding:8px 14px;width:100%;justify-content:center;font-family:inherit;margin-top:4px}
 .add-btn:hover{background:#f5f5f0;border-color:#999}
-.remove-btn{width:36px;height:36px;border:1px solid #eee;background:#fff;color:#999;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex-shrink:0}
+.remove-btn{width:36px;height:40px;border:1px solid #eee;background:#fff;color:#999;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:10px;flex-shrink:0}
 .remove-btn:hover{background:#fff0f0;border-color:#ffcccc;color:#cc3333}
 .chip-group{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:8px 16px;border:1px solid #e0e0e0;border-radius:20px;font-size:14px;cursor:pointer;background:#fafafa;color:#555;transition:all 0.15s;font-family:inherit}
 .chip.selected{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.pct-wrap{position:relative;width:130px}
+.pct-wrap input{padding-right:30px}
+.pct-wrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#888;font-size:15px}
 .totals{background:#f5f5f0;border-radius:12px;padding:1rem;margin-top:0.75rem}
 .total-row{display:flex;justify-content:space-between;font-size:14px;color:#666;margin-bottom:6px}
 .total-final{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:#1a1a1a;border-top:1px solid #e0e0e0;padding-top:10px;margin-top:6px}
@@ -42,16 +57,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .success-msg h2{font-size:20px;margin-bottom:6px}
 .success-msg p{font-size:14px;color:#666;margin-bottom:1.5rem}
 .new-btn{padding:10px 28px;background:#1a1a1a;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:15px;font-family:inherit;font-weight:500}
-.loading{opacity:0.6;pointer-events:none}
+.chip.up.selected{background:#1a9e5e;border-color:#1a9e5e}
+.chip.down.selected{background:#cc3333;border-color:#cc3333}
 </style>
 </head>
 <body>
 <div class="header">
-  <h1>Ventas Perla Pli</h1>
-  <p>Registrá la venta completando todos los campos</p>
+  <h1>Perla Pli</h1>
+  <p id="header-sub">Registrá la venta completando todos los campos</p>
 </div>
 
 <div class="app">
+  <div class="tabs">
+    <button class="tab active" id="tab-venta" onclick="switchTab('venta')">Venta</button>
+    <button class="tab" id="tab-stock" onclick="switchTab('stock')">Stock</button>
+  </div>
+
+  <!-- ================= VENTA ================= -->
+  <div id="view-venta">
   <div id="form-container">
     <div class="section">
       <div class="section-title">Datos de la clienta</div>
@@ -81,17 +104,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <button class="add-btn" onclick="addLine()">
         <i class="ti ti-plus"></i> Agregar producto
       </button>
+      <p class="price-hint">¿No está en la lista? Elegí «➕ Producto nuevo» al principio del desplegable. El precio se puede editar en cada línea.</p>
     </div>
 
     <div class="section">
       <div class="section-title">Descuento</div>
-      <div class="chip-group" id="descuento-chips">
-        <div class="chip selected" data-val="0" onclick="selectChip(this,'desc')">Sin descuento</div>
-        <div class="chip" data-val="10" onclick="selectChip(this,'desc')">10%</div>
-        <div class="chip" data-val="15" onclick="selectChip(this,'desc')">15%</div>
-        <div class="chip" data-val="20" onclick="selectChip(this,'desc')">20%</div>
-        <div class="chip" data-val="30" onclick="selectChip(this,'desc')">30%</div>
+      <div class="pct-wrap">
+        <input type="number" id="descuento" min="0" max="100" step="any" inputmode="decimal" placeholder="0" oninput="calcTotal()">
+        <span>%</span>
       </div>
+      <p class="price-hint">Escribí el porcentaje (dejalo vacío si no hay descuento)</p>
     </div>
 
     <div class="section">
@@ -106,10 +128,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <div class="section">
       <div class="section-title">Método de pago <span class="required">*</span></div>
       <div class="chip-group" id="pago-chips">
-        <div class="chip" data-val="Transferencia" onclick="selectChip(this,'pago')">Transferencia</div>
-        <div class="chip" data-val="Tarjeta" onclick="selectChip(this,'pago')">Tarjeta</div>
-        <div class="chip" data-val="Mercado Pago" onclick="selectChip(this,'pago')">Mercado Pago</div>
-        <div class="chip" data-val="Regalo" onclick="selectChip(this,'pago')">Regalo</div>
+        <div class="chip" data-val="Transferencia" onclick="selectPago(this)">Transferencia</div>
+        <div class="chip" data-val="Tarjeta" onclick="selectPago(this)">Tarjeta</div>
+        <div class="chip" data-val="Mercado Pago" onclick="selectPago(this)">Mercado Pago</div>
+        <div class="chip" data-val="Regalo" onclick="selectPago(this)">Regalo</div>
       </div>
     </div>
 
@@ -144,19 +166,82 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <p id="success-detail"></p>
     <button class="new-btn" onclick="resetForm()">Nueva venta</button>
   </div>
+  </div>
+
+  <!-- ================= STOCK ================= -->
+  <div id="view-stock" style="display:none">
+  <div id="stock-container">
+    <div class="section">
+      <div class="section-title">Movimiento <span class="required">*</span></div>
+      <div class="chip-group">
+        <div class="chip up" data-val="Alta" onclick="selectMov(this)">⬆ Subir stock</div>
+        <div class="chip down" data-val="Baja" onclick="selectMov(this)">⬇ Dar de baja</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Productos <span class="required">*</span></div>
+      <div id="stock-lines"></div>
+      <button class="add-btn" onclick="addStockLine()">
+        <i class="ti ti-plus"></i> Agregar producto
+      </button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Detalle</div>
+      <div class="row">
+        <div class="field">
+          <label>Motivo <span class="required">*</span></label>
+          <select id="s-motivo">
+            <option value="">Elegir...</option>
+            <option>Reposición / ingreso</option>
+            <option>Ajuste de inventario</option>
+            <option>Rotura</option>
+            <option>Vencido</option>
+            <option>Muestra / regalo</option>
+            <option>Devolución</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Responsable <span class="required">*</span></label>
+          <select id="s-responsable">
+            <option value="">Elegir...</option>
+            <option>Mime</option><option>Agus</option><option>Flo</option>
+            <option>Ine</option><option>Mateo</option><option>Sofi</option><option>Mel</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Comentarios</label>
+        <input type="text" id="s-comentarios" placeholder="Notas adicionales...">
+      </div>
+    </div>
+
+    <button class="submit-btn" id="stock-btn" onclick="submitStock()">Registrar movimiento</button>
+  </div>
+
+  <div class="success-msg" id="stock-success">
+    <div class="success-icon"><i class="ti ti-check"></i></div>
+    <h2>¡Movimiento registrado!</h2>
+    <p id="stock-detail"></p>
+    <button class="new-btn" onclick="resetStock()">Nuevo movimiento</button>
+  </div>
+  </div>
 </div>
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbznxGHB91z03XGkv2pt7lpjm1NusTRZlyO9G8cqaJhoTyXxrCanWy8KDuvnct9mQAWn5g/exec';
 
 const PRODUCTOS = [
-  {n:"Ceres",p:1990},{n:"Aurora 300ml",p:3540},{n:"Aurora 100ml",p:1770},{n:"Aurora 30ml",p:0},
-  {n:"Eros H2 250ml",p:0},{n:"Eros H2 200ml",p:1340},{n:"Eros H2 75ml",p:0},
-  {n:"Eros H6 250ml",p:0},{n:"Eros H6 200ml",p:1340},{n:"Eros H6 75ml",p:0},
-  {n:"Eros detox 250ml",p:1675},{n:"Eros detox 200ml",p:1340},{n:"Eros detox 75ml",p:0},
+  {n:"Ceres",p:1990},{n:"Aurora 300ml",p:3540},{n:"Aurora 100ml",p:1770},{n:"Aurora 30ml",p:750},
+  {n:"Eros H2 250ml",p:1675},{n:"Eros H2 200ml",p:1340},{n:"Eros H2 75ml",p:754},
+  {n:"Eros H6 250ml",p:1675},{n:"Eros H6 200ml",p:1340},{n:"Eros H6 75ml",p:754},
+  {n:"Eros detox 250ml",p:1675},{n:"Eros detox 200ml",p:1340},{n:"Eros detox 75ml",p:754},
   {n:"Ephyra",p:2310},{n:"Alba detox",p:1325},{n:"Uma clásico 100ml",p:1682},
-  {n:"Uma clásico 30ml",p:0},{n:"Uma crema de peinar 150ml",p:1990},{n:"Uma crema de peinar 75ml",p:0},
-  {n:"Godiva 30ml",p:1490},{n:"Godiva 10ml",p:0},{n:"Sophia Mousse",p:1490},
+  {n:"Uma clásico 30ml",p:795},{n:"Uma crema de peinar 150ml",p:1990},{n:"Uma crema de peinar 75ml",p:1190},
+  {n:"Uma UV 120ml",p:1860},
+  {n:"Godiva 30ml",p:1490},{n:"Godiva 10ml",p:745},{n:"Sophia Mousse",p:1490},
   {n:"Selene",p:770},{n:"Lumina",p:770},{n:"Freya",p:770},{n:"Aquaella",p:770},{n:"Fortana",p:770},
   {n:"Tratamiento Anticaida",p:5373},{n:"Sistema detox",p:4779},{n:"Kit detox & Repair",p:5872},
   {n:"Kit emprolijá tus ondas",p:3306},{n:"Kit puntas abiertas",p:4447},{n:"Kit desfrizzate",p:5418},
@@ -164,22 +249,74 @@ const PRODUCTOS = [
   {n:"Kit crecimiento Pro",p:5814},{n:"Kit crecimiento",p:4077},{n:"Kit deep repair",p:3627},
   {n:"Kit rutina completa",p:7031},{n:"Kit Consi travel",p:0},{n:"Kit puntas abiertas travel",p:4447}
 ];
+const CUSTOM = '__custom__';
 
-let descVal=0, pagoVal='';
+let pagoVal='', movVal='';
 const lines=[];
+const stockLines=[];
+const fmt = n => Math.round(n).toLocaleString('es-UY');
 
 function getOpts(){
-  return PRODUCTOS.map(p=>`<option value="${p.n}" data-price="${p.p}">${p.n}${p.p?' — $'+p.p.toLocaleString('es-UY'):' (precio a confirmar)'}</option>`).join('');
+  return `<option value="${CUSTOM}">➕ Producto nuevo (escribir nombre)</option>` +
+    PRODUCTOS.map(p=>`<option value="${p.n}" data-price="${p.p}">${p.n}${p.p?' — $'+p.p.toLocaleString('es-UY'):' (precio a confirmar)'}</option>`).join('');
 }
 
+/* ---------- Tabs ---------- */
+function switchTab(t){
+  document.getElementById('view-venta').style.display = t==='venta'?'block':'none';
+  document.getElementById('view-stock').style.display = t==='stock'?'block':'none';
+  document.getElementById('tab-venta').classList.toggle('active', t==='venta');
+  document.getElementById('tab-stock').classList.toggle('active', t==='stock');
+  document.getElementById('header-sub').textContent = t==='venta' ? 'Registrá la venta completando todos los campos' : 'Subí stock o dá de baja productos';
+  window.scrollTo(0,0);
+}
+
+/* ---------- Líneas de venta ---------- */
 function addLine(){
-  const id=Date.now();
+  const id=Date.now()+Math.floor(Math.random()*1000);
   lines.push(id);
   const div=document.createElement('div');
   div.className='product-line';
   div.id='line-'+id;
-  div.innerHTML=`<select onchange="calcTotal()" id="sel-${id}"><option value="">Elegir producto...</option>${getOpts()}</select><input type="number" id="qty-${id}" value="1" min="1" oninput="calcTotal()"><button class="remove-btn" onclick="removeLine(${id})" aria-label="Eliminar"><i class="ti ti-x"></i></button>`;
+  div.innerHTML=`
+    <select id="sel-${id}" onchange="onSelect(${id})"><option value="">Elegir producto...</option>${getOpts()}</select>
+    <input type="text" class="cname" id="cname-${id}" placeholder="Nombre del producto nuevo" autocomplete="off">
+    <div class="pl-row">
+      <div class="mini"><label>Cant.</label><input type="number" id="qty-${id}" value="1" min="1" oninput="calcTotal()"></div>
+      <div class="mini"><label>Precio unitario</label><div class="price-wrap"><span>$</span><input type="number" id="price-${id}" min="0" step="any" inputmode="decimal" placeholder="0" oninput="onPriceInput(${id})"></div></div>
+      <button class="remove-btn" onclick="removeLine(${id})" aria-label="Eliminar"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="default-note" id="note-${id}"></div>`;
   document.getElementById('product-lines').appendChild(div);
+  calcTotal();
+}
+
+function defPrice(id){
+  const sel=document.getElementById('sel-'+id);
+  if(!sel||!sel.value||sel.value===CUSTOM) return null;
+  return parseFloat(sel.options[sel.selectedIndex].dataset.price)||0;
+}
+
+function onSelect(id){
+  const sel=document.getElementById('sel-'+id);
+  const cname=document.getElementById('cname-'+id);
+  const price=document.getElementById('price-'+id);
+  cname.style.display = sel.value===CUSTOM ? 'block' : 'none';
+  if(sel.value===CUSTOM){ price.value=''; cname.focus(); }
+  else if(sel.value){ price.value = defPrice(id); }
+  else price.value='';
+  onPriceInput(id);
+}
+
+function onPriceInput(id){
+  const price=document.getElementById('price-'+id);
+  const note=document.getElementById('note-'+id);
+  const def=defPrice(id);
+  const cur=parseFloat(price.value);
+  const edited = def!==null && price.value!=='' && cur!==def;
+  price.classList.toggle('price-edited', edited);
+  if(edited){ note.style.display='block'; note.textContent='Precio editado (el de lista es $'+def.toLocaleString('es-UY')+')'; }
+  else note.style.display='none';
   calcTotal();
 }
 
@@ -191,105 +328,104 @@ function removeLine(id){
   calcTotal();
 }
 
-function selectChip(el,type){
-  const grp=document.getElementById(type==='desc'?'descuento-chips':'pago-chips');
-  grp.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');
-  if(type==='desc'){descVal=parseFloat(el.dataset.val);calcTotal();}
-  else{pagoVal=el.dataset.val;calcTotal();}
-}
-
-function calcTotal(){
-  let sub=0;
+/* Devuelve las líneas válidas con nombre, cantidad y precio efectivo */
+function getLines(){
+  const out=[];
   lines.forEach(id=>{
     const sel=document.getElementById('sel-'+id);
-    const qty=parseInt(document.getElementById('qty-'+id)?.value)||1;
-    if(sel&&sel.value){
-      const opt=sel.options[sel.selectedIndex];
-      sub+=(parseFloat(opt.dataset.price)||0)*qty;
-    }
+    if(!sel||!sel.value) return;
+    const custom = sel.value===CUSTOM;
+    const name = custom ? (document.getElementById('cname-'+id).value.trim()) : sel.value;
+    const qty = parseInt(document.getElementById('qty-'+id).value)||1;
+    const priceRaw = document.getElementById('price-'+id).value;
+    const price = parseFloat(priceRaw)||0;
+    const def = defPrice(id);
+    out.push({id,custom,name,qty,price,edited: def!==null && priceRaw!=='' && price!==def});
   });
-  const desc=sub*(descVal/100);
-  const ret=(parseInt(document.getElementById('retornables').value)||0)*40;
-  const total=pagoVal==='Regalo'?0:Math.max(0,sub-desc-ret);
-  document.getElementById('t-subtotal').textContent='$'+Math.round(sub).toLocaleString('es-UY');
-  const dr=document.getElementById('t-desc-row');
-  if(descVal>0){dr.style.display='flex';document.getElementById('t-desc-label').textContent='Descuento '+descVal+'%';document.getElementById('t-desc').textContent='-$'+Math.round(desc).toLocaleString('es-UY');}
-  else dr.style.display='none';
-  const rr=document.getElementById('t-ret-row');
-  if(ret>0){rr.style.display='flex';document.getElementById('t-ret-label').textContent='Retornables ('+Math.round(ret/40)+')';document.getElementById('t-ret').textContent='-$'+Math.round(ret).toLocaleString('es-UY');}
-  else rr.style.display='none';
-  document.getElementById('t-total').textContent='$'+Math.round(total).toLocaleString('es-UY');
+  return out;
 }
 
-function getProductosList(){
-  return lines.filter(id=>{
-    const s=document.getElementById('sel-'+id);
-    return s&&s.value;
-  }).map(id=>{
-    const s=document.getElementById('sel-'+id);
-    const q=parseInt(document.getElementById('qty-'+id)?.value)||1;
-    return q+'x '+s.value;
-  }).join(', ');
+function getDesc(){
+  const v=parseFloat(document.getElementById('descuento').value);
+  if(isNaN(v)||v<0) return 0;
+  return Math.min(v,100);
 }
 
 function getTotal(){
   let sub=0;
-  lines.forEach(id=>{
-    const sel=document.getElementById('sel-'+id);
-    const qty=parseInt(document.getElementById('qty-'+id)?.value)||1;
-    if(sel&&sel.value){
-      const opt=sel.options[sel.selectedIndex];
-      sub+=(parseFloat(opt.dataset.price)||0)*qty;
-    }
-  });
-  const desc=sub*(descVal/100);
+  getLines().forEach(l=>{ sub+=l.price*l.qty; });
+  const dp=getDesc();
+  const desc=sub*(dp/100);
   const ret=(parseInt(document.getElementById('retornables').value)||0)*40;
-  return {sub:Math.round(sub), desc:Math.round(desc), ret:Math.round(ret), total:Math.round(Math.max(0,sub-desc-ret))};
+  const total = pagoVal==='Regalo' ? 0 : Math.max(0,sub-desc-ret);
+  return {sub:Math.round(sub), dp, desc:Math.round(desc), ret:Math.round(ret), total:Math.round(total)};
+}
+
+function calcTotal(){
+  const t=getTotal();
+  document.getElementById('t-subtotal').textContent='$'+fmt(t.sub);
+  const dr=document.getElementById('t-desc-row');
+  if(t.dp>0){dr.style.display='flex';document.getElementById('t-desc-label').textContent='Descuento '+t.dp+'%';document.getElementById('t-desc').textContent='-$'+fmt(t.desc);}
+  else dr.style.display='none';
+  const rr=document.getElementById('t-ret-row');
+  if(t.ret>0){rr.style.display='flex';document.getElementById('t-ret-label').textContent='Retornables ('+Math.round(t.ret/40)+')';document.getElementById('t-ret').textContent='-$'+fmt(t.ret);}
+  else rr.style.display='none';
+  document.getElementById('t-total').textContent='$'+fmt(t.total);
+}
+
+function getProductosList(){
+  return getLines().map(l=>{
+    let s=l.qty+'x '+l.name;
+    if(l.edited||l.custom) s+=' ($'+Math.round(l.price)+' c/u)';
+    return s;
+  }).join(', ');
+}
+
+function selectPago(el){
+  document.querySelectorAll('#pago-chips .chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  pagoVal=el.dataset.val;
+  calcTotal();
 }
 
 async function submitVenta(){
   const nombre=document.getElementById('nombre').value.trim();
   const celular=document.getElementById('celular').value.trim();
   const vendedora=document.getElementById('vendedora').value;
-  const hasProducts=lines.some(id=>{const s=document.getElementById('sel-'+id);return s&&s.value;});
+  const ls=getLines();
   if(!nombre){alert('Falta nombre y apellido');return;}
   if(!celular){alert('Falta celular');return;}
   if(!vendedora){alert('Falta elegir vendedora');return;}
-  if(!hasProducts){alert('Agregá al menos un producto');return;}
+  if(!ls.length){alert('Agregá al menos un producto');return;}
+  if(ls.some(l=>!l.name)){alert('Falta escribir el nombre del producto nuevo');return;}
+  if(ls.some(l=>l.custom&&l.price<=0)){alert('Falta el precio del producto nuevo');return;}
   if(!pagoVal){alert('Falta elegir método de pago');return;}
+  const rawDesc=parseFloat(document.getElementById('descuento').value);
+  if(!isNaN(rawDesc)&&(rawDesc<0||rawDesc>100)){alert('El descuento tiene que estar entre 0 y 100');return;}
 
   const btn=document.getElementById('submit-btn');
   btn.textContent='Guardando...';
   btn.disabled=true;
 
-  const totales=getTotal();
+  const t=getTotal();
   const now=new Date();
   const fecha=now.toLocaleDateString('es-UY')+' '+now.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
 
   const data={
-    fecha,
-    nombre,
-    celular,
-    vendedora,
+    fecha, nombre, celular, vendedora,
     productos: getProductosList(),
-    subtotal: totales.sub,
-    descuento: descVal>0?descVal+'% (-$'+totales.desc+')':'Sin descuento',
-    retornables: document.getElementById('retornables').value+' botella(s) (-$'+totales.ret+')',
-    total: totales.total,
+    subtotal: t.sub,
+    descuento: t.dp>0 ? t.dp+'% (-$'+t.desc+')' : 'Sin descuento',
+    retornables: document.getElementById('retornables').value+' botella(s) (-$'+t.ret+')',
+    total: t.total,
     pago: pagoVal,
     factura: document.getElementById('factura').value.trim(),
     comentarios: document.getElementById('comentarios').value.trim()
   };
 
   try {
-    await fetch(SCRIPT_URL, {
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(data)
-    });
-    document.getElementById('success-detail').textContent=nombre+' — $'+totales.total.toLocaleString('es-UY')+' — '+pagoVal+' — '+vendedora;
+    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    document.getElementById('success-detail').textContent=nombre+' — $'+fmt(t.total)+' — '+pagoVal+' — '+vendedora;
     document.getElementById('form-container').style.display='none';
     document.getElementById('success-msg').style.display='block';
     window.scrollTo(0,0);
@@ -303,25 +439,116 @@ async function submitVenta(){
 function resetForm(){
   lines.length=0;
   document.getElementById('product-lines').innerHTML='';
-  document.getElementById('nombre').value='';
-  document.getElementById('celular').value='';
+  ['nombre','celular','factura','comentarios','descuento'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('vendedora').value='';
   document.getElementById('retornables').value='0';
-  document.getElementById('factura').value='';
-  document.getElementById('comentarios').value='';
-  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
-  document.querySelector('#descuento-chips .chip').classList.add('selected');
-  descVal=0;pagoVal='';
+  document.querySelectorAll('#pago-chips .chip').forEach(c=>c.classList.remove('selected'));
+  pagoVal='';
   const btn=document.getElementById('submit-btn');
   btn.textContent='Registrar venta';
   btn.disabled=false;
-  calcTotal();
   document.getElementById('form-container').style.display='block';
   document.getElementById('success-msg').style.display='none';
   addLine();
 }
 
+/* ---------- STOCK ---------- */
+function addStockLine(){
+  const id=Date.now()+Math.floor(Math.random()*1000);
+  stockLines.push(id);
+  const div=document.createElement('div');
+  div.className='product-line';
+  div.id='sline-'+id;
+  const opts=getOpts().replace(/ — \$[\d.,]+| \(precio a confirmar\)/g,'');
+  div.innerHTML=`
+    <select id="ssel-${id}" onchange="document.getElementById('scname-${id}').style.display=this.value==='${CUSTOM}'?'block':'none'"><option value="">Elegir producto...</option>${opts}</select>
+    <input type="text" class="cname" id="scname-${id}" placeholder="Nombre del producto" autocomplete="off">
+    <div class="pl-row stock">
+      <div class="mini"><label>Cantidad</label><input type="number" id="sqty-${id}" value="1" min="1"></div>
+      <button class="remove-btn" onclick="removeStockLine(${id})" aria-label="Eliminar"><i class="ti ti-x"></i></button>
+    </div>`;
+  document.getElementById('stock-lines').appendChild(div);
+}
+
+function removeStockLine(id){
+  const i=stockLines.indexOf(id);
+  if(i>-1)stockLines.splice(i,1);
+  const el=document.getElementById('sline-'+id);
+  if(el)el.remove();
+}
+
+function selectMov(el){
+  document.querySelectorAll('#view-stock .chip.up,#view-stock .chip.down').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  movVal=el.dataset.val;
+}
+
+function getStockLines(){
+  const out=[];
+  stockLines.forEach(id=>{
+    const sel=document.getElementById('ssel-'+id);
+    if(!sel||!sel.value) return;
+    const name = sel.value===CUSTOM ? document.getElementById('scname-'+id).value.trim() : sel.value;
+    const qty = parseInt(document.getElementById('sqty-'+id).value)||0;
+    out.push({name,qty});
+  });
+  return out;
+}
+
+async function submitStock(){
+  const motivo=document.getElementById('s-motivo').value;
+  const resp=document.getElementById('s-responsable').value;
+  const ls=getStockLines();
+  if(!movVal){alert('Elegí si es subir stock o dar de baja');return;}
+  if(!ls.length){alert('Agregá al menos un producto');return;}
+  if(ls.some(l=>!l.name)){alert('Falta escribir el nombre del producto nuevo');return;}
+  if(ls.some(l=>l.qty<1)){alert('La cantidad tiene que ser 1 o más');return;}
+  if(!motivo){alert('Falta elegir el motivo');return;}
+  if(!resp){alert('Falta elegir responsable');return;}
+
+  const btn=document.getElementById('stock-btn');
+  btn.textContent='Guardando...';
+  btn.disabled=true;
+
+  const now=new Date();
+  const fecha=now.toLocaleDateString('es-UY')+' '+now.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
+  const comentarios=document.getElementById('s-comentarios').value.trim();
+
+  try {
+    for(const l of ls){
+      await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        tipo:'stock', fecha, movimiento:movVal, producto:l.name, cantidad:l.qty, motivo, responsable:resp, comentarios
+      })});
+    }
+    document.getElementById('stock-detail').textContent=(movVal==='Alta'?'Subida de stock':'Baja')+' — '+ls.map(l=>l.qty+'x '+l.name).join(', ')+' — '+resp;
+    document.getElementById('stock-container').style.display='none';
+    document.getElementById('stock-success').style.display='block';
+    window.scrollTo(0,0);
+  } catch(e) {
+    alert('Error al guardar. Verificá tu conexión a internet.');
+    btn.textContent='Registrar movimiento';
+    btn.disabled=false;
+  }
+}
+
+function resetStock(){
+  stockLines.length=0;
+  document.getElementById('stock-lines').innerHTML='';
+  document.getElementById('s-motivo').value='';
+  document.getElementById('s-responsable').value='';
+  document.getElementById('s-comentarios').value='';
+  document.querySelectorAll('#view-stock .chip').forEach(c=>c.classList.remove('selected'));
+  movVal='';
+  const btn=document.getElementById('stock-btn');
+  btn.textContent='Registrar movimiento';
+  btn.disabled=false;
+  document.getElementById('stock-container').style.display='block';
+  document.getElementById('stock-success').style.display='none';
+  addStockLine();
+}
+
 addLine();
+addStockLine();
 </script>
 </body>
 </html>
