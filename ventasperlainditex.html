@@ -33,6 +33,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .price-wrap span{position:absolute;left:12px;bottom:11px;font-size:14px;color:#888}
 .price-wrap input{padding-left:24px;text-align:left}
 .price-edited{border-color:#e8a317 !important;background:#fff8e6 !important}
+.save-check{display:none;align-items:center;gap:8px;font-size:13px;color:#555;margin-bottom:8px}
+.product-line .save-check input{width:auto;padding:0;margin:0}
 .default-note{font-size:11px;color:#b37a00;margin-top:3px;display:none}
 .add-btn{display:flex;align-items:center;gap:6px;font-size:14px;color:#1a1a1a;background:none;border:1px dashed #ccc;border-radius:10px;cursor:pointer;padding:8px 14px;width:100%;justify-content:center;font-family:inherit;margin-top:4px}
 .add-btn:hover{background:#f5f5f0;border-color:#999}
@@ -92,9 +94,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <select id="vendedora">
             <option value="">Elegir...</option>
             <option>Mime</option><option>Agus</option><option>Flo</option>
-            <option>Ine</option><option>Mateo</option><option>Sofi</option><option>Mel</option>
+            <option>Ine</option><option>Mateo</option><option>Sofi</option><option>Mel</option><option>Cami</option>
           </select>
         </div>
+      </div>
+      <div class="field">
+        <label>Mail <span class="required">*</span></label>
+        <input type="email" id="mail" placeholder="Ej: maria@gmail.com" autocomplete="off" autocapitalize="none" inputmode="email">
       </div>
     </div>
 
@@ -208,7 +214,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <select id="s-responsable">
             <option value="">Elegir...</option>
             <option>Mime</option><option>Agus</option><option>Flo</option>
-            <option>Ine</option><option>Mateo</option><option>Sofi</option><option>Mel</option>
+            <option>Ine</option><option>Mateo</option><option>Sofi</option><option>Mel</option><option>Cami</option>
           </select>
         </div>
       </div>
@@ -261,6 +267,31 @@ function getOpts(){
     PRODUCTOS.map(p=>`<option value="${p.n}" data-price="${p.p}">${p.n}${p.p?' — $'+p.p.toLocaleString('es-UY'):' (precio a confirmar)'}</option>`).join('');
 }
 
+/* ---------- Catálogo compartido (hoja "Productos" del Sheet) ---------- */
+const normName = s => String(s).trim().toLowerCase();
+const existsProd = n => PRODUCTOS.some(p=>normName(p.n)===normName(n));
+
+function refreshSelects(){
+  document.querySelectorAll('select[id^="sel-"], select[id^="ssel-"]').forEach(sel=>{
+    const prev=sel.value;
+    const isStock=sel.id.startsWith('ssel-');
+    const opts=isStock ? getOpts().replace(/ — \$[\d.,]+| \(precio a confirmar\)/g,'') : getOpts();
+    sel.innerHTML='<option value="">Elegir producto...</option>'+opts;
+    sel.value=prev;
+  });
+}
+
+async function loadCatalog(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?accion=productos');
+    const j=await r.json();
+    if(Array.isArray(j)){
+      j.forEach(p=>{ if(p&&p.n&&!existsProd(p.n)) PRODUCTOS.push({n:String(p.n).trim(),p:parseFloat(p.p)||0}); });
+      refreshSelects();
+    }
+  }catch(e){ /* sin conexión al catálogo: se usa la lista base */ }
+}
+
 /* ---------- Tabs ---------- */
 function switchTab(t){
   document.getElementById('view-venta').style.display = t==='venta'?'block':'none';
@@ -281,6 +312,7 @@ function addLine(){
   div.innerHTML=`
     <select id="sel-${id}" onchange="onSelect(${id})"><option value="">Elegir producto...</option>${getOpts()}</select>
     <input type="text" class="cname" id="cname-${id}" placeholder="Nombre del producto nuevo" autocomplete="off">
+    <label class="save-check" id="savewrap-${id}"><input type="checkbox" id="save-${id}" checked> Guardar en la lista para próximas ventas</label>
     <div class="pl-row">
       <div class="mini"><label>Cant.</label><input type="number" id="qty-${id}" value="1" min="1" oninput="calcTotal()"></div>
       <div class="mini"><label>Precio unitario</label><div class="price-wrap"><span>$</span><input type="number" id="price-${id}" min="0" step="any" inputmode="decimal" placeholder="0" oninput="onPriceInput(${id})"></div></div>
@@ -302,6 +334,7 @@ function onSelect(id){
   const cname=document.getElementById('cname-'+id);
   const price=document.getElementById('price-'+id);
   cname.style.display = sel.value===CUSTOM ? 'block' : 'none';
+  document.getElementById('savewrap-'+id).style.display = sel.value===CUSTOM ? 'flex' : 'none';
   if(sel.value===CUSTOM){ price.value=''; cname.focus(); }
   else if(sel.value){ price.value = defPrice(id); }
   else price.value='';
@@ -340,7 +373,7 @@ function getLines(){
     const priceRaw = document.getElementById('price-'+id).value;
     const price = parseFloat(priceRaw)||0;
     const def = defPrice(id);
-    out.push({id,custom,name,qty,price,edited: def!==null && priceRaw!=='' && price!==def});
+    out.push({id,custom,save: custom && document.getElementById('save-'+id).checked,name,qty,price,edited: def!==null && priceRaw!=='' && price!==def});
   });
   return out;
 }
@@ -396,6 +429,9 @@ async function submitVenta(){
   if(!nombre){alert('Falta nombre y apellido');return;}
   if(!celular){alert('Falta celular');return;}
   if(!vendedora){alert('Falta elegir vendedora');return;}
+  const mail=document.getElementById('mail').value.trim();
+  if(!mail){alert('Falta el mail');return;}
+  if(!/^\S+@\S+\.\S+$/.test(mail)){alert('El mail no parece válido, revisalo');return;}
   if(!ls.length){alert('Agregá al menos un producto');return;}
   if(ls.some(l=>!l.name)){alert('Falta escribir el nombre del producto nuevo');return;}
   if(ls.some(l=>l.custom&&l.price<=0)){alert('Falta el precio del producto nuevo');return;}
@@ -412,7 +448,7 @@ async function submitVenta(){
   const fecha=now.toLocaleDateString('es-UY')+' '+now.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'});
 
   const data={
-    fecha, nombre, celular, vendedora,
+    fecha, nombre, celular, vendedora, mail,
     productos: getProductosList(),
     subtotal: t.sub,
     descuento: t.dp>0 ? t.dp+'% (-$'+t.desc+')' : 'Sin descuento',
@@ -425,6 +461,13 @@ async function submitVenta(){
 
   try {
     await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    for(const l of ls){
+      if(l.save && l.name && !existsProd(l.name)){
+        await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'producto',nombre:l.name,precio:Math.round(l.price)})});
+        PRODUCTOS.push({n:l.name,p:Math.round(l.price)});
+      }
+    }
+    refreshSelects();
     document.getElementById('success-detail').textContent=nombre+' — $'+fmt(t.total)+' — '+pagoVal+' — '+vendedora;
     document.getElementById('form-container').style.display='none';
     document.getElementById('success-msg').style.display='block';
@@ -439,7 +482,7 @@ async function submitVenta(){
 function resetForm(){
   lines.length=0;
   document.getElementById('product-lines').innerHTML='';
-  ['nombre','celular','factura','comentarios','descuento'].forEach(i=>document.getElementById(i).value='');
+  ['nombre','celular','mail','factura','comentarios','descuento'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('vendedora').value='';
   document.getElementById('retornables').value='0';
   document.querySelectorAll('#pago-chips .chip').forEach(c=>c.classList.remove('selected'));
@@ -549,6 +592,7 @@ function resetStock(){
 
 addLine();
 addStockLine();
+loadCatalog();
 </script>
 </body>
 </html>
